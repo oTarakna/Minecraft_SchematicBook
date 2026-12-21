@@ -2,6 +2,7 @@ package com.schematiccabook;
 
 import fi.dy.masa.litematica.materials.MaterialListBase;
 import fi.dy.masa.litematica.materials.MaterialListEntry;
+import fi.dy.masa.litematica.materials.MaterialListSorter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -33,11 +34,15 @@ public final class MaterialListFormatter {
 			return new FormatResult(List.of(), false, 0);
 		}
 
+		// Sort using Litematica's own active MaterialListSorter (respects column & ascending/descending order)
+		List<MaterialListEntry> sortedEntries = new ArrayList<>(entries);
+		sortedEntries.sort(new MaterialListSorter(materialList));
+
 		boolean preferMissing = materialList.getCountMissing() > 0;
 		long multiplier = Math.max(1, materialList.getMultiplier());
 
 		List<MaterialListParser.ParsedEntry> parsedEntries = new ArrayList<>();
-		for (MaterialListEntry entry : entries) {
+		for (MaterialListEntry entry : sortedEntries) {
 			if (entry == null) {
 				continue;
 			}

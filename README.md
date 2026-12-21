@@ -24,7 +24,8 @@ A **client-side** mod for **Minecraft 26.2 (Fabric)** that integrates **Litemati
 
 ## Version History
 
-- **v1.1.0** — Book-style UI redesign: replaced the clipboard frame with a classic Minecraft book layout (leather cover, spine binding, stacked page edges, ribbon bookmark, and in-page header) while keeping the same spacious checklist dimensions.
+- **v1.1.0** — Synchronized sorting with Litematica (`MaterialListSorter`): exported book items now match the exact sort column and direction selected in the Material List (Total, Missing, Available, or Name).
+- **v1.0.21** — Book-style UI redesign: replaced the clipboard frame with a classic Minecraft book layout (leather cover, spine binding, stacked page edges, ribbon bookmark, and in-page header) while keeping the same spacious checklist dimensions.
 - **v1.0.2** — Fully working release: fixed the initial-focus crash (`NullPointerException`) when intercepting `BookEditScreen`, making the interactive clipboard fully functional.
 - **v1.0.1** — Added translator/multilingual support (`en_us` and `pt_br`), item-ID parser (`MaterialListParser`), and the Create-style clipboard UI (`ClipboardScreen`).
 - **v1.0.0** — Initial text-only release: exports Litematica's Material List to a Book and Quill as a vanilla-compatible plain-text checklist.

@@ -24,7 +24,8 @@ Mod **client-side** para **Minecraft 26.2 (Fabric)** que integra a *Material Lis
 
 ## Histórico de Versões
 
-- **v1.1.0** — Novo layout estilo livro: substituiu a moldura de prancheta por um visual clássico de livro do Minecraft (capa de couro, lombada encadernada, bordas de páginas empilhadas, marcador de fita e cabeçalho interno), mantendo o mesmo tamanho espaçoso da interface.
+- **v1.1.0** — Ordenação sincronizada com o Litematica (`MaterialListSorter`): os itens exportados para o livro agora seguem exatamente a coluna e direção de ordenação escolhidas na *Material List* (Total, Faltando, Disponível ou Nome).
+- **v1.0.21** — Novo layout estilo livro: substituiu a moldura de prancheta por um visual clássico de livro do Minecraft (capa de couro, lombada encadernada, bordas de páginas empilhadas, marcador de fita e cabeçalho interno), mantendo o mesmo tamanho espaçoso da interface.
 - **v1.0.2** — Funcionamento completo: correção do crash (`NullPointerException` no foco inicial) ao interceptar o `BookEditScreen`, deixando a prancheta interativa totalmente funcional.
 - **v1.0.1** — Implementação do *translator*/suporte multilíngue (`en_us` e `pt_br`), parser por ID de item (`MaterialListParser`) e interface visual estilo prancheta (`ClipboardScreen`).
 - **v1.0.0** — Versão inicial somente texto: exportação da *Material List* do Litematica para o *Book and Quill* em formato de checklist em texto puro compatível com vanilla.

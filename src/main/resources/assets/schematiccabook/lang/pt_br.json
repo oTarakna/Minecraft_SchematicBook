@@ -1,0 +1,10 @@
+{
+  "schematiccabook.gui.button.to_book": "Para Livro",
+  "schematiccabook.gui.button.to_book.tooltip.no_book": "Requer um Livro e Pena no inventário",
+  "schematiccabook.message.exported": "Lista exportada (%d páginas)",
+  "schematiccabook.message.exported_singular": "Lista exportada (1 página)",
+  "schematiccabook.message.exported_truncated": "Lista exportada (%d páginas — limite de %d páginas atingido)",
+  "schematiccabook.message.no_book": "Nenhum Livro e Pena encontrado no inventário",
+  "schematiccabook.message.empty_list": "Nenhum material para exportar",
+  "schematiccabook.message.not_in_game": "Você precisa estar em um mundo para exportar para um livro"
+}

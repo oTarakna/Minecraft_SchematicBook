@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.schematiccabook.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "GuiMaterialListMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

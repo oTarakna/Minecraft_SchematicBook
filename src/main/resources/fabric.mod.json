@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "schematiccabook",
+  "version": "${version}",
+  "name": "Schematic Book",
+  "description": "Exports the Litematica Material List into a vanilla Book and Quill as an editable checklist.",
+  "authors": [
+    "daviv"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.schematiccabook.SchematicBookMod"
+    ]
+  },
+  "mixins": [
+    "schematiccabook.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "malilib": "*",
+    "litematica": "*"
+  }
+}

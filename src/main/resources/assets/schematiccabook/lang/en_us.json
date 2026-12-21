@@ -1,0 +1,10 @@
+{
+  "schematiccabook.gui.button.to_book": "To Book",
+  "schematiccabook.gui.button.to_book.tooltip.no_book": "Requires a Book and Quill in your inventory",
+  "schematiccabook.message.exported": "Material list exported (%d pages)",
+  "schematiccabook.message.exported_singular": "Material list exported (1 page)",
+  "schematiccabook.message.exported_truncated": "Exported (%d pages — %d-page limit reached)",
+  "schematiccabook.message.no_book": "No Book and Quill found in your inventory",
+  "schematiccabook.message.empty_list": "No materials to export",
+  "schematiccabook.message.not_in_game": "Must be in a world to export to a book"
+}

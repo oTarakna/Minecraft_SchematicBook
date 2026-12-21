@@ -2,15 +2,20 @@ package com.schematiccabook;
 
 import fi.dy.masa.litematica.materials.MaterialListBase;
 import fi.dy.masa.litematica.materials.MaterialListEntry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class MaterialListFormatter {
-	private static final String CHECKBOX_PREFIX = "[ ] ";
+	public static final String BOOK_HEADER = "[LITEMATICA]";
+	private static final String UNCHECKED_PREFIX = "[ ] ";
+	private static final String CHECKED_PREFIX = "[x] ";
 	private static final String QUANTITY_INDENT = "  ";
 	private static final int VANILLA_MAX_PAGES = 100;
+	private static final int VANILLA_MAX_PAGE_CHARS = 1024;
 
 	private MaterialListFormatter() {
 	}
@@ -19,12 +24,6 @@ public final class MaterialListFormatter {
 	}
 
 	public static FormatResult formatMaterialList(MaterialListBase materialList) {
-		SchematicBookConfig config = SchematicBookConfig.get();
-		int maxChars = Math.max(10, config.maxCharsPerLine);
-		int maxLines = Math.max(2, config.maxLinesPerPage);
-		int maxPages = Math.min(VANILLA_MAX_PAGES, Math.max(1, config.maxPages));
-		String packSymbol = (config.packSymbol == null || config.packSymbol.isEmpty()) ? "▣" : config.packSymbol;
-
 		List<MaterialListEntry> entries = materialList.getMaterialsFiltered(true);
 		if (entries == null || entries.isEmpty()) {
 			entries = materialList.getMaterialsAll();
@@ -37,12 +36,7 @@ public final class MaterialListFormatter {
 		boolean preferMissing = materialList.getCountMissing() > 0;
 		long multiplier = Math.max(1, materialList.getMultiplier());
 
-		List<String> pages = new ArrayList<>();
-		StringBuilder currentPage = new StringBuilder();
-		int currentLineCount = 0;
-		boolean truncated = false;
-		int exportedItems = 0;
-
+		List<MaterialListParser.ParsedEntry> parsedEntries = new ArrayList<>();
 		for (MaterialListEntry entry : entries) {
 			if (entry == null) {
 				continue;
@@ -59,32 +53,79 @@ public final class MaterialListFormatter {
 				continue;
 			}
 
-			String itemName = stack.getHoverName().getString().replace('\n', ' ').trim();
-			int maxStack = Math.max(1, stack.getMaxStackSize());
+			Identifier itemKey = BuiltInRegistries.ITEM.getKey(stack.getItem());
+			String itemId = itemKey.toString();
+			String fallbackName = stack.getHoverName().getString().replace('\n', ' ').trim();
 
-			String nameLine = formatNameLine(itemName, maxChars);
-			String quantityLine = formatQuantityLine(totalCount, maxStack, packSymbol, maxChars);
+			parsedEntries.add(new MaterialListParser.ParsedEntry(false, itemId, totalCount, fallbackName));
+		}
 
-			// Each item entry takes 2 lines: "[ ] Name" + "  2▣ +10"
-			if (currentLineCount + 2 > maxLines) {
+		if (parsedEntries.isEmpty()) {
+			return new FormatResult(List.of(), false, 0);
+		}
+
+		return serializeEntries(parsedEntries);
+	}
+
+	/**
+	 * Serializes a list of checklist entries into vanilla Book and Quill pages
+	 * starting with the [LITEMATICA] header so both vanilla players and ClipboardScreen can read them.
+	 */
+	public static FormatResult serializeEntries(List<MaterialListParser.ParsedEntry> entries) {
+		SchematicBookConfig config = SchematicBookConfig.get();
+		int maxChars = Math.max(10, config.maxCharsPerLine);
+		int maxLines = Math.max(2, config.maxLinesPerPage);
+		int maxPages = Math.min(VANILLA_MAX_PAGES, Math.max(1, config.maxPages));
+		String packSymbol = (config.packSymbol == null || config.packSymbol.isEmpty()) ? "▣" : config.packSymbol;
+
+		if (entries == null || entries.isEmpty()) {
+			return new FormatResult(List.of(BOOK_HEADER), false, 0);
+		}
+
+		List<String> pages = new ArrayList<>();
+		StringBuilder currentPage = new StringBuilder(BOOK_HEADER);
+		int currentVisualLines = 1;
+		boolean truncated = false;
+		int exportedItems = 0;
+
+		for (MaterialListParser.ParsedEntry entry : entries) {
+			ItemStack stack = entry.resolveStack();
+			int maxStack = stack.isEmpty() ? 64 : Math.max(1, stack.getMaxStackSize());
+
+			String prefix = entry.checked() ? CHECKED_PREFIX : UNCHECKED_PREFIX;
+			String idOrName = (entry.itemId() != null && !entry.itemId().isBlank())
+					? entry.itemId()
+					: entry.fallbackName();
+
+			String itemLine = prefix + idOrName;
+			String quantityLine = formatVanillaQuantityLine(entry.totalCount(), maxStack, packSymbol);
+			String block = itemLine + "\n" + quantityLine;
+
+			int blockVisualLines = estimateVisualLines(itemLine, maxChars)
+					+ estimateVisualLines(quantityLine, maxChars);
+
+			boolean exceedsLines = currentVisualLines > 0 && (currentVisualLines + blockVisualLines > maxLines);
+			boolean exceedsChars = currentPage.length() > 0 && (currentPage.length() + 1 + block.length() > VANILLA_MAX_PAGE_CHARS);
+
+			if (exceedsLines || exceedsChars) {
 				if (pages.size() >= maxPages - 1) {
 					truncated = true;
 					break;
 				}
 				pages.add(currentPage.toString());
 				currentPage.setLength(0);
-				currentLineCount = 0;
+				currentVisualLines = 0;
 			}
 
-			if (currentLineCount > 0) {
+			if (currentPage.length() > 0) {
 				currentPage.append('\n');
 			}
-			currentPage.append(nameLine).append('\n').append(quantityLine);
-			currentLineCount += 2;
+			currentPage.append(block);
+			currentVisualLines += blockVisualLines;
 			exportedItems++;
 		}
 
-		if (currentLineCount > 0 && pages.size() < maxPages) {
+		if (currentPage.length() > 0 && pages.size() < maxPages) {
 			pages.add(currentPage.toString());
 		}
 
@@ -109,22 +150,22 @@ public final class MaterialListFormatter {
 		}
 	}
 
-	static String formatNameLine(String itemName, int maxChars) {
-		int available = Math.max(1, maxChars - CHECKBOX_PREFIX.length());
-		if (itemName.length() <= available) {
-			return CHECKBOX_PREFIX + itemName;
+	/**
+	 * Formats the second line of an item entry in the vanilla book:
+	 * e.g. "  x138 | 2▣ +10" or "  x10 | 10" or "  x3".
+	 */
+	public static String formatVanillaQuantityLine(long total, int maxStack, String packSymbol) {
+		String stackPart = formatQuantity(total, maxStack, packSymbol);
+		if (maxStack <= 1) {
+			return QUANTITY_INDENT + "x" + total;
 		}
-		if (available == 1) {
-			return CHECKBOX_PREFIX + itemName.substring(0, 1);
-		}
-		return CHECKBOX_PREFIX + itemName.substring(0, available - 1).trim() + "…";
+		return QUANTITY_INDENT + "x" + total + " | " + stackPart;
 	}
 
-	static String formatQuantityLine(long total, int maxStack, String packSymbol, int maxChars) {
-		String line = QUANTITY_INDENT + formatQuantity(total, maxStack, packSymbol);
-		if (line.length() <= maxChars) {
-			return line;
+	private static int estimateVisualLines(String line, int maxCharsPerLine) {
+		if (line.isEmpty()) {
+			return 1;
 		}
-		return line.substring(0, maxChars);
+		return Math.max(1, (line.length() + maxCharsPerLine - 1) / maxCharsPerLine);
 	}
 }

@@ -9,7 +9,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.server.network.Filterable;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -133,6 +135,32 @@ public final class BookExporter {
 		} else {
 			sendActionBar(player, Component.translatable("schematiccabook.message.exported", pageCount));
 		}
+	}
+
+	/**
+	 * Saves updated pages to a Book and Quill currently held in the given hand,
+	 * updating the local ItemStack and sending the vanilla ServerboundEditBookPacket.
+	 */
+	public static WritableBookContent saveBookInHand(Player player, InteractionHand hand, ItemStack bookStack, List<String> pages) {
+		List<Filterable<String>> filterablePages = pages.stream()
+				.map(Filterable::passThrough)
+				.toList();
+		WritableBookContent content = new WritableBookContent(filterablePages);
+
+		if (bookStack != null && !bookStack.isEmpty()) {
+			bookStack.set(DataComponents.WRITABLE_BOOK_CONTENT, content);
+		}
+
+		Minecraft mc = Minecraft.getInstance();
+		ClientPacketListener connection = mc.getConnection();
+		if (player != null && connection != null) {
+			int slot = (hand == InteractionHand.MAIN_HAND)
+					? player.getInventory().getSelectedSlot()
+					: Inventory.SLOT_OFFHAND;
+			connection.send(new ServerboundEditBookPacket(slot, pages, Optional.empty()));
+		}
+
+		return content;
 	}
 
 	private static boolean isWritableBook(ItemStack stack) {

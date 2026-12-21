@@ -3,7 +3,8 @@
   "package": "com.schematiccabook.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "GuiMaterialListMixin"
+    "GuiMaterialListMixin",
+    "BookEditScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

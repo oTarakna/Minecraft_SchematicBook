@@ -6,5 +6,15 @@
   "schematiccabook.message.exported_truncated": "Exported (%d pages — %d-page limit reached)",
   "schematiccabook.message.no_book": "No Book and Quill found in your inventory",
   "schematiccabook.message.empty_list": "No materials to export",
-  "schematiccabook.message.not_in_game": "Must be in a world to export to a book"
+  "schematiccabook.message.not_in_game": "Must be in a world to export to a book",
+  "schematiccabook.clipboard.title": "Material List",
+  "schematiccabook.clipboard.page_indicator": "Page %d of %d",
+  "schematiccabook.clipboard.empty": "No items remaining",
+  "schematiccabook.clipboard.button.prev_page": "Previous Page",
+  "schematiccabook.clipboard.button.next_page": "Next Page",
+  "schematiccabook.clipboard.button.clear_checked": "Clear Checked Items",
+  "schematiccabook.clipboard.button.plain_text": "Open Plain Text Mode",
+  "schematiccabook.clipboard.cleared": "Cleared %d checked item(s)",
+  "schematiccabook.clipboard.tooltip.check": "Click to mark as collected",
+  "schematiccabook.clipboard.tooltip.uncheck": "Click to unmark"
 }

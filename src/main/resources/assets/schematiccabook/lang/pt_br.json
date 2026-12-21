@@ -6,5 +6,15 @@
   "schematiccabook.message.exported_truncated": "Lista exportada (%d páginas — limite de %d páginas atingido)",
   "schematiccabook.message.no_book": "Nenhum Livro e Pena encontrado no inventário",
   "schematiccabook.message.empty_list": "Nenhum material para exportar",
-  "schematiccabook.message.not_in_game": "Você precisa estar em um mundo para exportar para um livro"
+  "schematiccabook.message.not_in_game": "Você precisa estar em um mundo para exportar para um livro",
+  "schematiccabook.clipboard.title": "Lista de Materiais",
+  "schematiccabook.clipboard.page_indicator": "Página %d de %d",
+  "schematiccabook.clipboard.empty": "Nenhum item restante",
+  "schematiccabook.clipboard.button.prev_page": "Página anterior",
+  "schematiccabook.clipboard.button.next_page": "Próxima página",
+  "schematiccabook.clipboard.button.clear_checked": "Limpar itens marcados",
+  "schematiccabook.clipboard.button.plain_text": "Abrir modo texto puro",
+  "schematiccabook.clipboard.cleared": "%d item(ns) marcado(s) removido(s)",
+  "schematiccabook.clipboard.tooltip.check": "Clique para marcar como concluído",
+  "schematiccabook.clipboard.tooltip.uncheck": "Clique para desmarcar"
 }

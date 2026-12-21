@@ -1,1 +1,1 @@
-# Minecraft_SchematicBook
+# Minecraft SchematicBook

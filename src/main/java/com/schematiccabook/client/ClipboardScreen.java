@@ -38,33 +38,44 @@ public class ClipboardScreen extends Screen {
 
 	private static final int ITEMS_PER_PAGE = 7;
 
-	// Clipboard geometry (Create-inspired proportions, wider so full item names fit cleanly)
+	// Book geometry (same generous UI dimensions so full item names and 7 rows fit cleanly)
 	private static final int BOARD_WIDTH = 216;
 	private static final int BOARD_HEIGHT = 230;
-	private static final int PAPER_INSET_X = 11;
-	private static final int PAPER_INSET_TOP = 16;
-	private static final int PAPER_INSET_BOTTOM = 12;
+	private static final int SPINE_WIDTH = 10;
+	private static final int PAPER_INSET_LEFT = 14;
+	private static final int PAPER_INSET_RIGHT = 12;
+	private static final int PAPER_INSET_TOP = 10;
+	private static final int PAPER_INSET_BOTTOM = 13;
 
 	private static final int ROW_HEIGHT = 25;
-	private static final int LIST_TOP_OFFSET = 28;
+	private static final int LIST_TOP_OFFSET = 27;
 	private static final int CHECKBOX_SIZE = 10;
 
-	// Warm Create-clipboard palette
-	private static final int COLOR_OUTLINE = 0xFF2B1806;
-	private static final int COLOR_WOOD_BASE = 0xFF6F481B;
-	private static final int COLOR_WOOD_LIGHT = 0xFF8C5E28;
-	private static final int COLOR_WOOD_DARK = 0xFF513310;
-	private static final int COLOR_PAPER_BG = 0xFFF7F2DF;
-	private static final int COLOR_PAPER_BORDER = 0xFFD9CFAF;
-	private static final int COLOR_PAPER_SHADOW = 0xFFC1B48E;
+	// Classic Minecraft Book leather + parchment palette
+	private static final int COLOR_OUTLINE = 0xFF231207;
+	private static final int COLOR_LEATHER_BASE = 0xFF5D381C;
+	private static final int COLOR_LEATHER_LIGHT = 0xFF7B4C28;
+	private static final int COLOR_LEATHER_DARK = 0xFF3E220F;
+	private static final int COLOR_SPINE_BASE = 0xFF492A14;
+	private static final int COLOR_SPINE_RIB = 0xFF331B0B;
+	private static final int COLOR_GOLD_LIGHT = 0xFFD9AE52;
+	private static final int COLOR_GOLD_DARK = 0xFF9C7528;
 
-	private static final int COLOR_CLIP_OUTLINE = 0xFF2B2B2B;
-	private static final int COLOR_CLIP_LIGHT = 0xFFEAEAEA;
-	private static final int COLOR_CLIP_MID = 0xFFC7C7C7;
-	private static final int COLOR_CLIP_DARK = 0xFF8D8D8D;
+	private static final int COLOR_PAPER_BG = 0xFFF7F1DC;
+	private static final int COLOR_PAPER_CREASE_1 = 0xFFDDD1AE;
+	private static final int COLOR_PAPER_CREASE_2 = 0xFFECE3C7;
+	private static final int COLOR_PAPER_BORDER = 0xFFD4C69E;
+	private static final int COLOR_PAPER_EDGE_1 = 0xFFECE3C5;
+	private static final int COLOR_PAPER_EDGE_2 = 0xFFD2C39A;
+	private static final int COLOR_PAPER_EDGE_3 = 0xFFB3A074;
+	private static final int COLOR_PAPER_RULE = 0xFFE3D7B6;
+
+	private static final int COLOR_RIBBON_MAIN = 0xFFA82424;
+	private static final int COLOR_RIBBON_LIGHT = 0xFFC93838;
+	private static final int COLOR_RIBBON_DARK = 0xFF701414;
 
 	private static final int COLOR_TEXT_DARK = 0xFF221C14;
-	private static final int COLOR_TEXT_GRAY = 0xFF8B8477;
+	private static final int COLOR_TEXT_GRAY = 0xFF7D7363;
 	private static final int COLOR_TEXT_CHECKED = 0xFF8E8778;
 	private static final int COLOR_CHECKBOX_BORDER = 0xFF7B7465;
 	private static final int COLOR_CHECKBOX_FILL = 0xFFFCF9EE;
@@ -218,52 +229,68 @@ public class ClipboardScreen extends Screen {
 		int right = left + BOARD_WIDTH;
 		int bottom = top + BOARD_HEIGHT;
 
-		// Outer dark wood outline
+		// Outer book silhouette border
 		graphics.fill(left - 1, top - 1, right + 1, bottom + 1, COLOR_OUTLINE);
-		// Main wooden board
-		graphics.fill(left, top, right, bottom, COLOR_WOOD_BASE);
-		// Wooden bevel highlights & shadows
-		graphics.fill(left + 1, top + 1, right - 1, top + 3, COLOR_WOOD_LIGHT);
-		graphics.fill(left + 1, top + 1, left + 3, bottom - 1, COLOR_WOOD_LIGHT);
-		graphics.fill(left + 1, bottom - 3, right - 1, bottom - 1, COLOR_WOOD_DARK);
-		graphics.fill(right - 3, top + 1, right - 1, bottom - 1, COLOR_WOOD_DARK);
+		// Leather cover base
+		graphics.fill(left, top, right, bottom, COLOR_LEATHER_BASE);
+		// Leather bevel highlights & shadows
+		graphics.fill(left + 1, top + 1, right - 1, top + 3, COLOR_LEATHER_LIGHT);
+		graphics.fill(left + 1, bottom - 3, right - 1, bottom - 1, COLOR_LEATHER_DARK);
+		graphics.fill(right - 3, top + 1, right - 1, bottom - 1, COLOR_LEATHER_DARK);
 
-		// Parchment paper sheet
-		int paperLeft = left + PAPER_INSET_X;
+		// Bound leather spine on the left edge
+		int spineRight = left + SPINE_WIDTH;
+		graphics.fill(left + 1, top + 1, spineRight, bottom - 1, COLOR_SPINE_BASE);
+		graphics.verticalLine(left + 2, top + 2, bottom - 3, COLOR_LEATHER_LIGHT);
+		graphics.verticalLine(spineRight, top + 1, bottom - 2, COLOR_OUTLINE);
+		// Decorative spine binding ribs
+		int[] ribYs = { top + 28, top + BOARD_HEIGHT / 2 - 2, bottom - 32 };
+		for (int ribY : ribYs) {
+			graphics.fill(left + 1, ribY, spineRight, ribY + 3, COLOR_SPINE_RIB);
+			graphics.horizontalLine(left + 2, spineRight - 1, ribY + 1, COLOR_LEATHER_LIGHT);
+		}
+
+		// Subtle gold corner accents on the right cover corners
+		graphics.fill(right - 7, top + 1, right - 1, top + 3, COLOR_GOLD_LIGHT);
+		graphics.fill(right - 3, top + 1, right - 1, top + 7, COLOR_GOLD_LIGHT);
+		graphics.fill(right - 7, top + 3, right - 3, top + 4, COLOR_GOLD_DARK);
+		graphics.fill(right - 7, bottom - 3, right - 1, bottom - 1, COLOR_GOLD_DARK);
+		graphics.fill(right - 3, bottom - 7, right - 1, bottom - 1, COLOR_GOLD_DARK);
+		graphics.fill(right - 6, bottom - 3, right - 2, bottom - 2, COLOR_GOLD_LIGHT);
+
+		// Parchment page area
+		int paperLeft = left + PAPER_INSET_LEFT;
 		int paperTop = top + PAPER_INSET_TOP;
-		int paperRight = right - PAPER_INSET_X;
+		int paperRight = right - PAPER_INSET_RIGHT;
 		int paperBottom = bottom - PAPER_INSET_BOTTOM;
 
-		graphics.fill(paperLeft + 2, paperTop + 2, paperRight + 2, paperBottom + 2, COLOR_WOOD_DARK);
+		// Stacked page edges on right & bottom (thick vanilla book look)
+		graphics.fill(paperLeft + 3, paperBottom, paperRight + 3, paperBottom + 4, COLOR_PAPER_EDGE_3);
+		graphics.fill(paperRight, paperTop + 3, paperRight + 4, paperBottom + 3, COLOR_PAPER_EDGE_3);
+		graphics.fill(paperLeft + 2, paperBottom, paperRight + 2, paperBottom + 3, COLOR_PAPER_EDGE_2);
+		graphics.fill(paperRight, paperTop + 2, paperRight + 3, paperBottom + 2, COLOR_PAPER_EDGE_2);
+		graphics.fill(paperLeft + 1, paperBottom, paperRight + 1, paperBottom + 1, COLOR_PAPER_EDGE_1);
+		graphics.fill(paperRight, paperTop + 1, paperRight + 1, paperBottom + 1, COLOR_PAPER_EDGE_1);
+
+		// Main open parchment page
 		graphics.fill(paperLeft, paperTop, paperRight, paperBottom, COLOR_PAPER_BG);
 		graphics.outline(paperLeft, paperTop, paperRight - paperLeft, paperBottom - paperTop, COLOR_PAPER_BORDER);
-		graphics.horizontalLine(paperLeft + 1, paperRight - 2, paperBottom - 1, COLOR_PAPER_SHADOW);
-		graphics.verticalLine(paperRight - 1, paperTop + 1, paperBottom - 1, COLOR_PAPER_SHADOW);
 
-		// Top metal clip (Create clipboard style)
-		int clipWidth = 82;
-		int clipHeight = 14;
-		int clipLeft = left + (BOARD_WIDTH - clipWidth) / 2;
-		int clipTop = top - 2;
-		int clipRight = clipLeft + clipWidth;
-		int clipBottom = clipTop + clipHeight;
+		// Inner book crease shadow along the spine side of the page
+		graphics.fill(paperLeft + 1, paperTop + 1, paperLeft + 3, paperBottom - 1, COLOR_PAPER_CREASE_1);
+		graphics.fill(paperLeft + 3, paperTop + 1, paperLeft + 5, paperBottom - 1, COLOR_PAPER_CREASE_2);
 
-		// Clip top loop
-		int loopW = 22;
-		int loopLeft = left + (BOARD_WIDTH - loopW) / 2;
-		int loopTop = top - 10;
-		graphics.fill(loopLeft - 1, loopTop - 1, loopLeft + loopW + 1, clipTop + 1, COLOR_CLIP_OUTLINE);
-		graphics.fill(loopLeft, loopTop, loopLeft + loopW, clipTop + 1, COLOR_CLIP_MID);
-		graphics.fill(loopLeft + 2, loopTop + 1, loopLeft + loopW - 2, loopTop + 3, COLOR_CLIP_LIGHT);
-		// Hole in the clip loop
-		graphics.fill(loopLeft + 6, loopTop + 3, loopLeft + loopW - 6, clipTop - 1, COLOR_CLIP_OUTLINE);
-		graphics.fill(loopLeft + 7, loopTop + 4, loopLeft + loopW - 7, clipTop - 2, 0xFF454545);
+		// Small red ribbon bookmark at the top-left of the page
+		int ribX = paperLeft + 10;
+		int ribTop = top - 2;
+		graphics.fill(ribX, ribTop, ribX + 6, paperTop + 10, COLOR_RIBBON_MAIN);
+		graphics.verticalLine(ribX + 1, ribTop, paperTop + 8, COLOR_RIBBON_LIGHT);
+		graphics.verticalLine(ribX + 5, ribTop, paperTop + 9, COLOR_RIBBON_DARK);
+		// Notched ribbon tail
+		graphics.fill(ribX + 2, paperTop + 8, ribX + 4, paperTop + 10, COLOR_PAPER_BG);
 
-		// Clip bar
-		graphics.fill(clipLeft - 1, clipTop - 1, clipRight + 1, clipBottom + 1, COLOR_CLIP_OUTLINE);
-		graphics.fill(clipLeft, clipTop, clipRight, clipBottom, COLOR_CLIP_MID);
-		graphics.fill(clipLeft + 1, clipTop + 1, clipRight - 1, clipTop + 4, COLOR_CLIP_LIGHT);
-		graphics.fill(clipLeft + 1, clipBottom - 3, clipRight - 1, clipBottom, COLOR_CLIP_DARK);
+		// Subtle horizontal rule separating the page header from the material list
+		graphics.horizontalLine(paperLeft + 8, paperRight - 8, top + LIST_TOP_OFFSET - 4, COLOR_PAPER_RULE);
 	}
 
 	private void drawPageHeader(GuiGraphicsExtractor graphics) {
@@ -273,14 +300,14 @@ public class ClipboardScreen extends Screen {
 				this.getTotalPages()
 		);
 		int textW = this.font.width(pageLabel);
-		int textX = this.boardLeft + BOARD_WIDTH - PAPER_INSET_X - textW - 2;
-		int textY = this.boardTop - 11;
-		graphics.text(this.font, pageLabel, textX, textY, 0xFFEBE4D1, true);
+		int textX = this.boardLeft + BOARD_WIDTH - PAPER_INSET_RIGHT - textW - 8;
+		int textY = this.boardTop + PAPER_INSET_TOP + 4;
+		graphics.text(this.font, pageLabel, textX, textY, COLOR_TEXT_GRAY, false);
 	}
 
 	private void drawEntries(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		int paperLeft = this.boardLeft + PAPER_INSET_X;
-		int paperRight = this.boardLeft + BOARD_WIDTH - PAPER_INSET_X;
+		int paperLeft = this.boardLeft + PAPER_INSET_LEFT;
+		int paperRight = this.boardLeft + BOARD_WIDTH - PAPER_INSET_RIGHT;
 		int startY = this.boardTop + LIST_TOP_OFFSET;
 
 		if (this.entries.isEmpty()) {
@@ -392,8 +419,8 @@ public class ClipboardScreen extends Screen {
 
 	private void drawBottomPageArrows(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		int arrowY = this.boardTop + BOARD_HEIGHT - PAPER_INSET_BOTTOM - 14;
-		int leftArrowX = this.boardLeft + PAPER_INSET_X + 12;
-		int rightArrowX = this.boardLeft + BOARD_WIDTH - PAPER_INSET_X - 24;
+		int leftArrowX = this.boardLeft + PAPER_INSET_LEFT + 12;
+		int rightArrowX = this.boardLeft + BOARD_WIDTH - PAPER_INSET_RIGHT - 22;
 
 		if (this.currentPage > 0) {
 			boolean hoverLeft = mouseX >= leftArrowX - 2 && mouseX <= leftArrowX + 14 && mouseY >= arrowY - 2 && mouseY <= arrowY + 11;
@@ -420,8 +447,8 @@ public class ClipboardScreen extends Screen {
 
 		// Bottom page arrow clicks
 		int arrowY = this.boardTop + BOARD_HEIGHT - PAPER_INSET_BOTTOM - 14;
-		int leftArrowX = this.boardLeft + PAPER_INSET_X + 12;
-		int rightArrowX = this.boardLeft + BOARD_WIDTH - PAPER_INSET_X - 24;
+		int leftArrowX = this.boardLeft + PAPER_INSET_LEFT + 12;
+		int rightArrowX = this.boardLeft + BOARD_WIDTH - PAPER_INSET_RIGHT - 22;
 
 		if (this.currentPage > 0
 				&& mouseX >= leftArrowX - 2 && mouseX <= leftArrowX + 14
@@ -439,8 +466,8 @@ public class ClipboardScreen extends Screen {
 		}
 
 		// Row checkbox toggle clicks
-		int paperLeft = this.boardLeft + PAPER_INSET_X;
-		int paperRight = this.boardLeft + BOARD_WIDTH - PAPER_INSET_X;
+		int paperLeft = this.boardLeft + PAPER_INSET_LEFT;
+		int paperRight = this.boardLeft + BOARD_WIDTH - PAPER_INSET_RIGHT;
 		int startY = this.boardTop + LIST_TOP_OFFSET;
 		int startIndex = this.currentPage * ITEMS_PER_PAGE;
 		int endIndex = Math.min(this.entries.size(), startIndex + ITEMS_PER_PAGE);
